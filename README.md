@@ -24,7 +24,7 @@ Plugin discovery relies on the `.claude-plugin/` manifests, which Claude Code re
 
 ## Install
 
-PowerShell 7+ (`pwsh`) is required for the `soul` hooks to work. Make sure it is installed and available in your `PATH`. Without it, the hooks exit quietly and only the skills work.
+PowerShell 7+ (`pwsh`) is required for the `soul` hooks to work. Make sure it is installed and available in your `PATH`. Without it, each hook fails with a non-blocking "command not found" error and only the skills work.
 
 **Claude Code**:
 

@@ -1,7 +1,13 @@
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
-$contentPath = Join-Path $PSScriptRoot '..\instructions\general.instructions.md'
-$content = Get-Content -Raw -Encoding UTF8 -Path $contentPath
+# Forward slashes: backslashes are not path separators on Linux/macOS PowerShell.
+$contentPath = Join-Path $PSScriptRoot '../instructions/general.instructions.md'
+try {
+  $content = Get-Content -Raw -Encoding UTF8 -Path $contentPath -ErrorAction Stop
+} catch {
+  # Never block session start over a missing instructions file.
+  exit 0
+}
 
 # Strip maintainer HTML comments: mirrors Claude Code's own CLAUDE.md handling,
 # so notes meant for humans don't spend tokens on the model.
