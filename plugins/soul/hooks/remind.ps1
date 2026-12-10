@@ -104,9 +104,11 @@ if ($eventName -eq 'PostToolUse') {
     }
 }
 
+# Order matters: the umbrella reminder first, the actionable one last so it sits closest to where
+# the model starts working.
 $reminders = @(
-    'Before continuing: assess whether any available skill matches the task domain, language, framework, problem type, or relevant tool/vendor for this turn. Load any matching skill''s full context that hasn''t been loaded yet, even if it may only partially apply (see "## Eagerly Loading Skills").',
-    'Before continuing: keep following `# General Instructions`; they remain fully in effect throughout the entire session, not just at the start.'
+    'Before continuing: keep following `# General Instructions`; they remain fully in effect throughout the entire session, not just at the start.',
+    'Before continuing: assess whether any available skill matches the task domain, language, framework, problem type, or relevant tool/vendor for this turn. Load any matching skill''s full context that hasn''t been loaded yet, even if it may only partially apply (see "## Eagerly Loading Skills").'
 )
 
 $context = $reminders -join "`n`n"
