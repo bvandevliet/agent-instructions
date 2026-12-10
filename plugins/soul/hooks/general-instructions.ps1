@@ -17,7 +17,12 @@ $content = ($content -replace '(?s)<!--.*?-->', '').TrimStart()
 # instructions-file metadata, not instructional text for the model.
 $content = ($content -replace '(?s)^---.*?---', '').TrimStart()
 
+# Two shapes in one object: hookSpecificOutput is the Claude Code form; the top-level
+# additionalContext is the form GitHub Copilot CLI consumes for sessionStart (live-tested with
+# CLI 1.0.63: with hookSpecificOutput alone the hook runs but the model never sees the text).
+# Each host ignores the key it doesn't know.
 $output = @{
+  additionalContext  = $content
   hookSpecificOutput = @{
     hookEventName     = 'SessionStart'
     additionalContext = $content

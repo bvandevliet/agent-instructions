@@ -109,10 +109,14 @@ $reminders = @(
     'Before continuing: keep following `# General Instructions`; they remain fully in effect throughout the entire session, not just at the start.'
 )
 
+$context = $reminders -join "`n`n"
+
+# Same dual shape as general-instructions.ps1: top-level additionalContext for Copilot CLI.
 $output = @{
+    additionalContext  = $context
     hookSpecificOutput = @{
         hookEventName     = $eventName
-        additionalContext = ($reminders -join "`n`n")
+        additionalContext = $context
     }
 }
 $output | ConvertTo-Json -Depth 5 -Compress
