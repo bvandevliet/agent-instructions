@@ -2,10 +2,10 @@
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 # Enforces the "Never use em dashes" rule from general.instructions.md mechanically, since the
-# instruction alone doesn't reliably survive quick/conversational generation. Scoped to prose file
-# types (.md/.mdx/.txt) rather than every file-write call: the rule targets writing style, and
-# blanket-checking source files would false-positive on legitimate em dashes in string literals,
-# fixtures, or third-party quoted text.
+# instruction alone doesn't reliably survive quick/conversational generation. Checks new content
+# written to any file except a small denylist of localization, generated and lock files (see
+# $skipPathPattern below). Not exempted: verbatim quotes the rule allows; the agent has to avoid
+# the character in the edit (narrower Edit, or an escape sequence in code).
 #
 # The script itself is not gated on tool_name: each host reports a DIFFERENT native tool name for
 # a file write (Claude Code: "Write"/"Edit"; Copilot CLI remaps its own create/edit tools to
@@ -20,6 +20,13 @@
 # adds or renames a file-write tool, the guard silently stops firing there until the matcher is
 # extended; the script needs no change.
 $emDash = [char]0x2014
+
+# Files exempt from the check: localization catalogs, SVG and source maps, minified and lock files.
+# These carry third-party or generated text where an em dash is legitimate content, not the
+# model's prose. Everything else is checked, including source files (comments and docs are where
+# em dashes leak most); an em dash that is genuinely needed in a string literal can be written as
+# a Unicode escape sequence for U+2014 instead of the character itself.
+$skipPathPattern = '\.(resx|po|pot|xlf|xliff|svg|lock|map)$|\.min\.(js|css)$|(^|[\\/])package-lock\.json$'
 
 $stdin = [Console]::In.ReadToEnd().TrimStart([char]0xFEFF)
 try {
@@ -68,7 +75,7 @@ if ($payload.tool_name -eq 'NotebookEdit') {
     if ([string]::IsNullOrEmpty($filePath)) {
         $filePath = $toolInput.path
     }
-    if ([string]::IsNullOrEmpty($filePath) -or $filePath -notmatch '\.(md|mdx|txt)$') {
+    if ([string]::IsNullOrEmpty($filePath) -or $filePath -match $skipPathPattern) {
         exit 0
     }
 
