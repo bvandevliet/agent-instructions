@@ -7,20 +7,18 @@
 # blanket-checking source files would false-positive on legitimate em dashes in string literals,
 # fixtures, or third-party quoted text.
 #
-# Deliberately NOT gated on tool_name (no "Write|Edit|NotebookEdit" matcher, no per-tool-name
-# switch): live-tested against Claude Code, Copilot CLI 1.0.78, and VS Code Copilot Chat
-# (2026-08-25), each of which reports a DIFFERENT native tool name for a file write (Claude:
-# "Write"/"Edit"; Copilot CLI's PreToolUse remaps its own bash/powershell/create/edit tools to
-# "Bash"/"Write"/"Edit" for Claude-schema compatibility; VS Code's are "createFile"/"editFiles",
-# unremapped). A fixed matcher or tool-name list silently misses whichever host wasn't tested
-# against yet, and the plugin's own hooks.json matcher field was confirmed live to be the exact
-# reason this hook never fired on Copilot CLI or VS Code before this fix: hooks.json's PreToolUse
-# entry filtered on "Write|Edit|NotebookEdit" (Claude Code's tool names only), so on the other two
-# hosts the hook process was never even spawned, while matcher-less events in the same file
-# (SessionStart, UserPromptSubmit) fired fine on all three. Instead, this script tries every known
-# field-name spelling for "the file path" and "the new content" across all three hosts' schemas,
-# and treats "none of them present" as "not a file-write call" and exits quietly, so unknown
-# future tool shapes fail safe (silently skipped) rather than failing to enforce the rule.
+# The script itself is not gated on tool_name: each host reports a DIFFERENT native tool name for
+# a file write (Claude Code: "Write"/"Edit"; Copilot CLI remaps its own create/edit tools to
+# "Write"/"Edit" for Claude-schema compatibility; VS Code Copilot Chat: "createFile"/"editFiles").
+# Instead it tries every known field-name spelling for "the file path" and "the new content" across
+# all three hosts' schemas, and treats "none of them present" as "not a file-write call" and exits
+# quietly, so an unknown future tool shape fails safe (silently skipped) rather than failing to
+# enforce the rule.
+#
+# hooks-all.json does set a union matcher for all of those tool names, purely to avoid spawning a
+# pwsh process (about 2 s on Windows under Copilot CLI) on every unrelated tool call. If a host
+# adds or renames a file-write tool, the guard silently stops firing there until the matcher is
+# extended; the script needs no change.
 $emDash = [char]0x2014
 
 $stdin = [Console]::In.ReadToEnd().TrimStart([char]0xFEFF)

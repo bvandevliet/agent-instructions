@@ -12,6 +12,7 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "Write|Edit|NotebookEdit|createFile|editFiles",
         "hooks": [
           {
             "type": "command",
@@ -25,11 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/remind-general-instructions.ps1\""
-          },
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/remind-skill-relevance.ps1\""
+            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/remind.ps1\""
           }
         ]
       }
@@ -40,11 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/remind-general-instructions.ps1\""
-          },
-          {
-            "type": "command",
-            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/remind-skill-relevance.ps1\""
+            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/remind.ps1\""
           }
         ]
       }
