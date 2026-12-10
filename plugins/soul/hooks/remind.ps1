@@ -1,7 +1,8 @@
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 # Re-injects two short reminders from general.instructions.md that don't reliably survive long,
-# focused workflows: keep following the general instructions, and assess skill relevance
+# focused workflows: re-apply the general instructions (naming the rules that drift most), and
+# assess skill relevance
 # ("Eagerly Loading Skills"). One script and one process spawn per event instead of one per
 # reminder.
 #
@@ -113,7 +114,7 @@ if ($eventName -eq 'PostToolUse') {
 # Order matters: the umbrella reminder first, the actionable one last so it sits closest to where
 # the model starts working.
 $reminders = @(
-    'Before continuing: keep following `# General Instructions`; they remain fully in effect throughout the entire session, not just at the start.',
+    'Before continuing: re-apply `# General Instructions`, especially: terse replies with no filler, preamble, or recap; no em dashes; name competing interpretations instead of picking one silently; no unverified facts.',
     'Before continuing: assess whether any available skill matches the task domain, language, framework, problem type, or relevant tool/vendor for this turn. Load any matching skill''s full context that hasn''t been loaded yet, even if it may only partially apply (see "## Eagerly Loading Skills").'
 )
 
