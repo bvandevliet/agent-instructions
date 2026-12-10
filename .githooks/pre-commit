@@ -1,8 +1,8 @@
 #!/bin/sh
 # Enforces the "Never use em dashes" rule (plugins/soul/instructions/general.instructions.md)
-# on staged prose files. Backstops the PreToolUse hook for anything committed outside Claude
-# Code, e.g. Copilot CLI (no working PreToolUse dispatch as of 2026-08-05, see CLAUDE.md),
-# manual edits, or other tools.
+# on staged prose files. Backstops the PreToolUse hook (plugins/soul/hooks/guard-em-dash.ps1) for
+# anything committed without it, e.g. manual edits, shell-based writes, or hosts where the plugin
+# is not installed.
 #
 # Opt in with: git config core.hooksPath .githooks
 

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Mechanical enforcement of the "Never use em dashes" rule from
 # plugins/soul/instructions/general.instructions.md, for contexts the PreToolUse hook
-# (plugins/soul/hooks/guard-em-dash.sh) can't reach: pre-commit and CI, where changes may not
-# have gone through Claude Code at all (Copilot CLI has no working PreToolUse dispatch as of
-# 2026-08-05, see CLAUDE.md), or through neither agent.
+# (plugins/soul/hooks/guard-em-dash.ps1) can't reach: pre-commit and CI, where changes may not
+# have gone through an agent with the plugin installed at all.
 #
 # Usage: check-em-dash.sh [file...]
 #   Defaults to all git-tracked .md/.mdx/.txt files if no paths are given.
