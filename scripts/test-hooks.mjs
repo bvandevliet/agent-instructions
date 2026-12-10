@@ -7,6 +7,8 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -81,6 +83,12 @@ const guardCases = [
   ['svg', { tool_name: 'Write', tool_input: { path: 'logo.svg', file_text: `a${EM_DASH}b` } }, false],
   ['minified js', { tool_name: 'Write', tool_input: { file_path: 'dist\\app.min.js', content: `a${EM_DASH}b` } }, false],
   ['package-lock', { tool_name: 'Write', tool_input: { file_path: 'sub/package-lock.json', content: `a${EM_DASH}b` } }, false],
+  ['jest snapshot', { tool_name: 'Write', tool_input: { file_path: 'a.test.ts.snap', content: `a${EM_DASH}b` } }, false],
+  ['verify snapshot', { tool_name: 'Write', tool_input: { file_path: 'T.Run.verified.txt', content: `a${EM_DASH}b` } }, false],
+  ['generated .g.cs', { tool_name: 'Write', tool_input: { file_path: 'obj/X.g.cs', content: `a${EM_DASH}b` } }, false],
+  ['generated .designer.cs', { tool_name: 'Write', tool_input: { file_path: 'Form1.designer.cs', content: `a${EM_DASH}b` } }, false],
+  ['generated .generated.ts', { tool_name: 'Write', tool_input: { file_path: 'api.generated.ts', content: `a${EM_DASH}b` } }, false],
+  ['file merely named generated', { tool_name: 'Write', tool_input: { file_path: 'generated.cs', content: `a${EM_DASH}b` } }, true],
   ['other json', { tool_name: 'Write', tool_input: { file_path: 'package.json', content: `a${EM_DASH}b` } }, true],
   ['non-write tool', { tool_name: 'Bash', tool_input: { command: `echo ${EM_DASH}` } }, false],
   ['markdown notebook cell', { tool_name: 'NotebookEdit', tool_input: { notebook_path: 'n.ipynb', cell_type: 'markdown', new_source: `a${EM_DASH}b` } }, true],
@@ -97,6 +105,42 @@ for (const [name, payload, shouldBlock] of guardCases) {
     }
   });
 }
+
+// check-em-dash.sh (pre-commit and CI backstop): shares the exempt-path list with the guard.
+const repoRoot = path.resolve(hooksDir, '..', '..', '..');
+const read = (relative) => readFileSync(path.join(repoRoot, relative), 'utf8');
+
+test('guard and check-em-dash.sh use the identical skip-path regex', () => {
+  const fromPs1 = read('plugins/soul/hooks/guard-em-dash.ps1').match(/^\$skipPathPattern = '(.+)'$/m)?.[1];
+  const fromSh = read('scripts/check-em-dash.sh').match(/^skip_path_re='(.+)'$/m)?.[1];
+  assert.ok(fromPs1 && fromSh, 'both patterns must be found');
+  assert.equal(fromSh, fromPs1);
+});
+
+test('check-em-dash.sh flags prose and source, skips exempt and binary files', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'emdash-'));
+  try {
+    const make = (name, content) => {
+      const file = path.join(dir, name).replaceAll('\\', '/');
+      writeFileSync(file, content);
+      return file;
+    };
+    const check = (file) => spawnSync('bash', [path.join(repoRoot, 'scripts', 'check-em-dash.sh').replaceAll('\\', '/'), file], { encoding: 'utf8' });
+
+    const probe = check(make('probe.md', 'clean'));
+    if (probe.error || probe.status !== 0) {
+      console.log(`     (bash unavailable or unusable here, skipping: ${probe.error ?? probe.stderr})`);
+      return;
+    }
+    assert.equal(check(make('prose.md', `a${EM_DASH}b\n`)).status, 1);
+    assert.equal(check(make('code.cs', `// a${EM_DASH}b\n`)).status, 1);
+    assert.equal(check(make('x.snap', `a${EM_DASH}b\n`)).status, 0);
+    assert.equal(check(make('X.g.cs', `a${EM_DASH}b\n`)).status, 0);
+    assert.equal(check(make('blob.bin', Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from(EM_DASH, 'utf8')]))).status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 let failed = 0;
 for (const { name, fn } of tests) {

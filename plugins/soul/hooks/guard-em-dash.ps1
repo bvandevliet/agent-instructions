@@ -21,12 +21,17 @@
 # extended; the script needs no change.
 $emDash = [char]0x2014
 
-# Files exempt from the check: localization catalogs, SVG and source maps, minified and lock files.
-# These carry third-party or generated text where an em dash is legitimate content, not the
-# model's prose. Everything else is checked, including source files (comments and docs are where
-# em dashes leak most); an em dash that is genuinely needed in a string literal can be written as
-# a Unicode escape sequence for U+2014 instead of the character itself.
-$skipPathPattern = '\.(resx|po|pot|xlf|xliff|svg|lock|map)$|\.min\.(js|css)$|(^|[\\/])package-lock\.json$'
+# Files exempt from the check: localization catalogs, SVG and source maps, minified and lock files,
+# test snapshots (.snap, Verify's .verified/.received) and generated .NET code (.g.cs, .g.i.cs,
+# .designer.cs, .generated.*). These carry third-party or generated text where an em dash is
+# legitimate content, not the model's prose. Everything else is checked, including source files
+# (comments and docs are where em dashes leak most); an em dash that is genuinely needed in a
+# string literal can be written as a Unicode escape sequence for U+2014 instead of the character
+# itself.
+#
+# Keep byte-identical with skip_path_re in scripts/check-em-dash.sh (scripts/test-hooks.mjs
+# asserts it).
+$skipPathPattern = '\.(resx|po|pot|xlf|xliff|svg|lock|map|snap)$|\.min\.(js|css)$|(^|[\\/])package-lock\.json$|\.(verified|received)\.[^\\/]+$|\.(g|g\.i|designer)\.cs$|\.generated\.[^\\/]+$'
 
 $stdin = [Console]::In.ReadToEnd().TrimStart([char]0xFEFF)
 try {

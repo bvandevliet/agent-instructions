@@ -5,9 +5,15 @@
 # have gone through an agent with the plugin installed at all.
 #
 # Usage: check-em-dash.sh [file...]
-#   Defaults to all git-tracked .md/.mdx/.txt files if no paths are given.
+#   Defaults to all git-tracked files if no paths are given. Binary files and the paths matched by
+#   skip_path_re below are never checked.
 
 set -euo pipefail
+
+# Localization, generated, snapshot and lock files, where an em dash is legitimate content rather
+# than the author's prose. Keep byte-identical with $skipPathPattern in
+# plugins/soul/hooks/guard-em-dash.ps1 (scripts/test-hooks.mjs asserts it).
+skip_path_re='\.(resx|po|pot|xlf|xliff|svg|lock|map|snap)$|\.min\.(js|css)$|(^|[\\/])package-lock\.json$|\.(verified|received)\.[^\\/]+$|\.(g|g\.i|designer)\.cs$|\.generated\.[^\\/]+$'
 
 # Files that intentionally show the em dash character itself as a documentation example
 # (the style guide's "don't do this" samples, and the rule's own self-reference) rather than
@@ -29,7 +35,7 @@ is_excluded() {
 if [[ $# -gt 0 ]]; then
   files=("$@")
 else
-  mapfile -t files < <(git ls-files -- '*.md' '*.mdx' '*.txt')
+  mapfile -t files < <(git ls-files)
 fi
 
 em_dash=$'\xe2\x80\x94' # U+2014, UTF-8 bytes
@@ -41,8 +47,10 @@ for file in "${files[@]}"; do
   [[ -z "$file" ]] && continue
   normalized="${file//\\//}"
   is_excluded "$normalized" && continue
+  [[ "$normalized" =~ $skip_path_re ]] && continue
   [[ -f "$file" ]] || continue
-  grep -qF "$em_dash" "$file" 2>/dev/null || continue
+  # -I: treat binary files as non-matching (the UTF-8 bytes can occur by chance in them).
+  grep -qFI "$em_dash" "$file" 2>/dev/null || continue
 
   line_no=0
   while IFS= read -r line; do

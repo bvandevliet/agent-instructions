@@ -1,12 +1,12 @@
 #!/bin/sh
 # Enforces the "Never use em dashes" rule (plugins/soul/instructions/general.instructions.md)
-# on staged prose files. Backstops the PreToolUse hook (plugins/soul/hooks/guard-em-dash.ps1) for
-# anything committed without it, e.g. manual edits, shell-based writes, or hosts where the plugin
-# is not installed.
+# on staged files (the exempt paths are filtered inside the script). Backstops the PreToolUse hook
+# (plugins/soul/hooks/guard-em-dash.ps1) for anything committed without it, e.g. manual edits,
+# shell-based writes, or hosts where the plugin is not installed.
 #
 # Opt in with: git config core.hooksPath .githooks
 
-staged=$(git diff --cached --name-only --diff-filter=ACM -- '*.md' '*.mdx' '*.txt')
+staged=$(git diff --cached --name-only --diff-filter=ACM)
 if [ -z "$staged" ]; then
     exit 0
 fi
