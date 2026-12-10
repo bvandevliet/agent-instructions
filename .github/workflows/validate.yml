@@ -1,0 +1,93 @@
+name: Validate plugins
+
+# Catches load-layer breakage that schema validation misses (duplicate hooks file, name drift
+# between marketplace entry and manifest, hooks pointing at missing scripts) and verifies the
+# hook scripts' stdout contract on both OSes the hooks must run on. The load jobs install the
+# marketplace from this checkout into a scratch config dir, so nothing touches a real profile.
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - "**"
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-hooks:
+    name: Manifests and hook scripts (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate marketplace and plugin manifests
+        run: node scripts/validate-plugins.mjs
+      - name: Test hook scripts against Claude Code, Copilot CLI and VS Code payload shapes
+        run: node scripts/test-hooks.mjs
+
+  load-claude-code:
+    name: Plugins load in Claude Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Install every plugin from this checkout into a scratch config
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-scratch"
+          mkdir -p "$CLAUDE_CONFIG_DIR"
+          claude plugin marketplace add "$GITHUB_WORKSPACE"
+          plugins=$(node -p "require('./.claude-plugin/marketplace.json').plugins.map(p => p.name).join(' ')")
+          for plugin in $plugins; do
+            claude plugin install "$plugin@agent-instructions"
+          done
+          claude plugin list | tee plugin-list.txt
+          for plugin in $plugins; do
+            grep -A4 "$plugin@agent-instructions" plugin-list.txt | grep -q "enabled" || {
+              echo "::error::plugin $plugin did not reach enabled; see claude plugin list output above"
+              exit 1
+            }
+          done
+
+  load-copilot-cli:
+    name: Plugins load in Copilot CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+      - name: Register the marketplace and install every plugin into a scratch home
+        run: |
+          export COPILOT_HOME="$RUNNER_TEMP/copilot-scratch"
+          mkdir -p "$COPILOT_HOME"
+          copilot plugin marketplace add "$GITHUB_WORKSPACE"
+          plugins=$(node -p "require('./.claude-plugin/marketplace.json').plugins.map(p => p.name).join(' ')")
+          for plugin in $plugins; do
+            copilot plugin install "$plugin@agent-instructions"
+          done
+          copilot plugin list | tee plugin-list.txt
+          for plugin in $plugins; do
+            grep "$plugin@agent-instructions" plugin-list.txt | grep -q "(enabled)" || {
+              echo "::error::plugin $plugin not enabled in copilot plugin list"
+              exit 1
+            }
+          done
