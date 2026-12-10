@@ -6,7 +6,8 @@
 # reminder.
 #
 # Fired from two hook events, registered against this same script in hooks-all.json:
-#   - UserPromptSubmit: covers a "turn" from the human's side, once per submitted message.
+#   - UserPromptSubmit: covers a "turn" from the human's side, once per submitted message (not for
+#     harness-generated notifications, see below).
 #   - PostToolUse (matcher: TaskUpdate): covers a "phase/step" from the model's side, fired only
 #     when a task transitions to in_progress, i.e. the model itself just declared it's starting
 #     a new chunk of work. Claude Code only; no equivalent tool on the other hosts.
@@ -15,9 +16,9 @@
 # a UI-only systemMessage that the model never sees), confirmed via the official hooks
 # reference (https://code.claude.com/docs/en/hooks.md).
 #
-# Not gated to Claude Code. The transcript heuristics below assume Claude Code's JSONL transcript
-# shape; on other hosts "transcript unreadable or no matching lines" falls through to firing, so
-# the worst case is a reminder on every turn instead of skipping the first.
+# Not gated to Claude Code. The PostToolUse transcript heuristic below assumes Claude Code's JSONL
+# transcript shape; on other hosts "transcript unreadable or no matching lines" falls through to
+# firing, so the worst case is an extra reminder.
 
 $stdin = [Console]::In.ReadToEnd().TrimStart([char]0xFEFF)
 try {
@@ -60,12 +61,17 @@ function Find-LastPromptLineIndex($lines) {
 }
 
 if ($eventName -eq 'UserPromptSubmit') {
-    # Skip on the very first prompt of a session: SessionStart just injected the full
-    # general.instructions.md content moments earlier, so reminding again here would be immediate
-    # duplication. If the transcript can't be read at all, we can't tell whether this is the
-    # first prompt, so default to firing rather than silently suppressing on uncertainty.
-    $lines = Get-TranscriptLines $payload.transcript_path
-    if ($null -ne $lines -and (Find-LastPromptLineIndex $lines) -eq -1) {
+    # Skip harness-delivered subagent hand-backs: they arrive as user turns but are not a human
+    # message starting new work. Live-verified on Claude Code: the hook payload's prompt is
+    # "<agent-message from=...>\n[Subagent hand-back] ...". Standalone <task-notification> turns
+    # did not trigger this hook at all, so they need no marker. Fail-open: if the prompt field is
+    # absent or the marker changes, the reminder just fires.
+    #
+    # Deliberately no "skip the first prompt of the session" check: it needed a full transcript
+    # read on every prompt, and it misfired anyway (a /clear is logged as a user line, so the
+    # first prompt after it was never recognised as first). A duplicate reminder once per session
+    # costs far less than that.
+    if ($payload.prompt -is [string] -and $payload.prompt -match '\[Subagent hand-back\]') {
         exit 0
     }
 }

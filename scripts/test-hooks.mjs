@@ -45,6 +45,19 @@ test('remind fires on UserPromptSubmit with both reminders and both shapes', () 
   assert.equal(out.hookSpecificOutput.additionalContext, out.additionalContext);
 });
 
+test('remind fires on the first prompt even with a readable transcript', () => {
+  const out = run('remind.ps1', { hook_event_name: 'UserPromptSubmit', prompt: 'hello', transcript_path: fileURLToPath(import.meta.url) });
+  assert.match(out.additionalContext, /keep following/);
+});
+
+test('remind skips subagent hand-backs but not human prompts', () => {
+  // Real payload shape captured from Claude Code (prompt wrapped in an agent-message element).
+  const prompt = '<agent-message from="abc123">\n[Subagent hand-back] The text below is the final report';
+  assert.equal(run('remind.ps1', { hook_event_name: 'UserPromptSubmit', prompt }), null);
+  assert.ok(run('remind.ps1', { hook_event_name: 'UserPromptSubmit', prompt: 'fix the bug' }));
+  assert.ok(run('remind.ps1', { hook_event_name: 'UserPromptSubmit' }), 'missing prompt field must fail open');
+});
+
 test('remind ignores non-TaskUpdate PostToolUse and unknown events', () => {
   assert.equal(run('remind.ps1', { hook_event_name: 'PostToolUse', tool_name: 'Read' }), null);
   assert.equal(run('remind.ps1', { hook_event_name: 'SessionEnd' }), null);
