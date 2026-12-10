@@ -1,24 +1,23 @@
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
-# Fired from two hook events, registered separately in hooks.json against this same script:
+# Re-injects two short reminders from general.instructions.md that don't reliably survive long,
+# focused workflows: keep following the general instructions, and assess skill relevance
+# ("Eagerly Loading Skills"). One script and one process spawn per event instead of one per
+# reminder.
+#
+# Fired from two hook events, registered against this same script in hooks-all.json:
 #   - UserPromptSubmit: covers a "turn" from the human's side, once per submitted message.
 #   - PostToolUse (matcher: TaskUpdate): covers a "phase/step" from the model's side, fired only
 #     when a task transitions to in_progress, i.e. the model itself just declared it's starting
-#     a new chunk of work. This is the harness's own built-in phase/step marker, so it's a much
-#     lower-noise proxy than firing after every single tool call.
+#     a new chunk of work. Claude Code only; no equivalent tool on the other hosts.
 #
 # Both events support hookSpecificOutput.additionalContext (unlike PreToolUse, which only supports
 # a UI-only systemMessage that the model never sees), confirmed via the official hooks
 # reference (https://code.claude.com/docs/en/hooks.md).
 #
-# Not gated to Claude Code: live-tested 2026-08-25 against Copilot CLI 1.0.78 and confirmed by
-# direct user report for VS Code Copilot Chat, both of which dispatch UserPromptSubmit/SessionStart
-# from a plugin's hooks.json (unlike PreToolUse with a tool-name matcher, see guard-em-dash.ps1).
-# The transcript-format heuristics below (Find-LastPromptLineIndex etc.) assume Claude Code's JSONL
-# transcript shape and won't match on other hosts' transcript formats, but that's already handled
-# safely: "transcript readable but no matching lines found" is indistinguishable from "first prompt
-# of session" and both fall through to firing (documented below as the uncertainty default), so the
-# worst case on a non-Claude host is a reminder on every turn instead of skipping the first.
+# Not gated to Claude Code. The transcript heuristics below assume Claude Code's JSONL transcript
+# shape; on other hosts "transcript unreadable or no matching lines" falls through to firing, so
+# the worst case is a reminder on every turn instead of skipping the first.
 
 $stdin = [Console]::In.ReadToEnd().TrimStart([char]0xFEFF)
 try {
@@ -36,10 +35,9 @@ if ($eventName -ne 'UserPromptSubmit' -and $eventName -ne 'PostToolUse') {
 # (distinct from an empty-but-readable transcript, which is a real, meaningful "no prior lines"
 # state; callers must be able to tell "couldn't check" apart from "checked, found nothing").
 # The leading comma on the return is required: PowerShell unrolls an array written to the output
-# stream into its bare element when writing a 1-element array (confirmed directly: a one-line
-# transcript came back as a plain [string], and indexing that with [0] silently returned a
-# [char] instead of throwing, corrupting every .Contains() call downstream). The comma operator
-# wraps the array one level deeper so the unroll consumes that wrapper instead of the real array.
+# stream into its bare element when writing a 1-element array, so a one-line transcript would
+# come back as a plain [string]. The comma operator wraps the array one level deeper so the
+# unroll consumes that wrapper instead of the real array.
 function Get-TranscriptLines($transcriptPath) {
     if ([string]::IsNullOrEmpty($transcriptPath) -or -not (Test-Path $transcriptPath)) {
         return $null
@@ -64,10 +62,8 @@ function Find-LastPromptLineIndex($lines) {
 if ($eventName -eq 'UserPromptSubmit') {
     # Skip on the very first prompt of a session: SessionStart just injected the full
     # general.instructions.md content moments earlier, so reminding again here would be immediate
-    # duplication of something still fresh. From the second prompt onward, enough could have
-    # happened since SessionStart (or since the last reminder) that it's no longer redundant.
-    # If the transcript can't be read at all, we can't tell whether this is the first prompt, so
-    # default to firing rather than silently suppressing on uncertainty.
+    # duplication. If the transcript can't be read at all, we can't tell whether this is the
+    # first prompt, so default to firing rather than silently suppressing on uncertainty.
     $lines = Get-TranscriptLines $payload.transcript_path
     if ($null -ne $lines -and (Find-LastPromptLineIndex $lines) -eq -1) {
         exit 0
@@ -80,25 +76,17 @@ if ($eventName -eq 'PostToolUse') {
     }
 
     # Only an actual pending/completed -> in_progress transition counts as a "phase/step
-    # beginning", not every TaskUpdate call (subject/description edits, owner claims, etc.
-    # aren't phase boundaries), and not a redundant call that just re-states an already-
-    # in_progress status (no real transition happened, so nothing new is "beginning").
-    # tool_response.statusChange only appears when status was actually among the fields that
-    # changed (confirmed by direct inspection of a live PostToolUse payload for this tool), which
-    # is a more precise signal than tool_input.status: the latter reflects what was requested, not
-    # whether it actually changed anything.
+    # beginning". tool_response.statusChange only appears when status was actually among the
+    # fields that changed, which is more precise than tool_input.status (what was requested,
+    # not whether it changed anything).
     if ($payload.tool_response.statusChange.to -ne 'in_progress') {
         exit 0
     }
 
     # Skip if this TaskUpdate is (as far as the transcript shows) the first tool call since the
-    # last real user prompt; that means it's essentially the model's first move in response to
-    # the prompt, and the UserPromptSubmit branch above already reminded for this exact turn (or
-    # skipped it, if this is also the first prompt of the session; either way, nothing new to
-    # add here yet). Firing again here would just be immediate duplication. A TaskUpdate reached
-    # only after other tool calls already happened this turn is a genuine deeper phase transition
-    # and still fires. If the transcript can't be read, fall through and fire rather than
-    # silently suppressing on uncertainty.
+    # last real user prompt: the UserPromptSubmit branch already covered this exact turn. A
+    # TaskUpdate reached only after other tool calls is a genuine deeper phase transition and
+    # still fires. If the transcript can't be read, fall through and fire.
     $lines = Get-TranscriptLines $payload.transcript_path
     if ($null -ne $lines) {
         $lastPromptIndex = Find-LastPromptLineIndex $lines
@@ -116,12 +104,15 @@ if ($eventName -eq 'PostToolUse') {
     }
 }
 
-$reason = 'Before continuing: keep following `# General Instructions`; they remain fully in effect throughout the entire session, not just at the start.'
+$reminders = @(
+    'Before continuing: assess whether any available skill matches the task domain, language, framework, problem type, or relevant tool/vendor for this turn. Load any matching skill''s full context that hasn''t been loaded yet, even if it may only partially apply (see "## Eagerly Loading Skills").',
+    'Before continuing: keep following `# General Instructions`; they remain fully in effect throughout the entire session, not just at the start.'
+)
 
 $output = @{
     hookSpecificOutput = @{
         hookEventName     = $eventName
-        additionalContext = $reason
+        additionalContext = ($reminders -join "`n`n")
     }
 }
 $output | ConvertTo-Json -Depth 5 -Compress
