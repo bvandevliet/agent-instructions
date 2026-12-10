@@ -114,7 +114,7 @@ if ($eventName -eq 'PostToolUse') {
 # Order matters: the umbrella reminder first, the actionable one last so it sits closest to where
 # the model starts working.
 $reminders = @(
-    'Before continuing: re-apply `# General Instructions`, especially: terse replies with no filler, preamble, or recap; no em dashes; name competing interpretations instead of picking one silently; no unverified facts.',
+    'Before continuing: re-apply `# General Instructions`, especially: terse replies with no filler, preamble, or pleasantries; no em dashes; question assumptions, challenge claims, and verify facts.',
     'Before continuing: assess whether any available skill matches the task domain, language, framework, problem type, or relevant tool/vendor for this turn. Load any matching skill''s full context that hasn''t been loaded yet, even if it may only partially apply (see "## Eagerly Loading Skills").'
 )
 
