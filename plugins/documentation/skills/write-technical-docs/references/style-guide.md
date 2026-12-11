@@ -63,6 +63,10 @@ Exception: roadmap or planned behavior. Future tense is acceptable there, but ma
 
 **Never hard-wrap prose.** Write each paragraph, bullet, and table cell as a single line, with no line breaks mid-sentence or mid-paragraph to fit a column width; the viewer handles wrapping. Exception: when the project's existing docs or tooling enforce a column width, follow that convention.
 
+## Lists
+
+**Bullets for list items; numbers only when order matters or the items are referenced elsewhere.** Number procedure steps and items cited from other sections or documents (requirements, findings, decisions, figures, tables); use bullets for everything else.
+
 ## Heading Capitalization
 
 **Title Case** for all headings at every level.
@@ -257,7 +261,9 @@ Before finalizing, scan for:
 - [ ] All numbers: one through nine spelled out, 10+ as digits (digits always for measurements, versions, config values)
 - [ ] All acronyms spelled out in TL;DR / Overview on first use
 - [ ] No em dashes (—); replaced with a colon, semicolon, or comma pair as the grammar requires
+- [ ] Complete sentences end with a period; fragments (bare labels, noun-phrase lists) do not
 - [ ] No hard-wrapped prose; each paragraph and bullet is a single line (unless the project enforces a column width)
+- [ ] Lists use bullets unless order matters or items are referenced elsewhere
 - [ ] Procedure sentences ≤ 20 words, descriptive sentences ≤ 25 words, paragraphs ≤ six sentences
 - [ ] One term per concept; no synonyms for variety
 - [ ] No noun clusters longer than three nouns; no dropped articles
