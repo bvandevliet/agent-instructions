@@ -10,6 +10,7 @@ Bob Vandevliet's library/collection of agent engineering instructions and skills
 | `dotnet-conventions` | .NET conventions skill and the Microsoft Learn MCP server. |
 | `documentation` | Technical documentation writing skill. |
 | `code-review` | PR review skills (`review-pr`, `address-pr-comments`) for GitHub and Azure DevOps. |
+| `git` | Git workflow skills (`rebase`: backup-first, evidence-verified rebase and restacking). |
 
 ## Supported harnesses
 
@@ -35,6 +36,7 @@ PowerShell 7+ (`pwsh`) is required for the `soul` hooks to work. Make sure it is
 /plugin install dotnet-conventions@agent-instructions
 /plugin install documentation@agent-instructions
 /plugin install code-review@agent-instructions
+/plugin install git@agent-instructions
 ```
 
 **GitHub Copilot CLI**:

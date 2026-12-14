@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "git",
+  "description": "Bob Vandevliet's git workflow skills.",
+  "version": "2.15.3",
+  "author": {
+    "name": "Bob Vandevliet",
+    "url": "https://github.com/bvandevliet"
+  },
+  "repository": "https://github.com/bvandevliet/agent-instructions",
+  "license": "AGPL-3.0-only"
+}
