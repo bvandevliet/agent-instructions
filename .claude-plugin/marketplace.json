@@ -25,7 +25,7 @@
     },
     {
       "name": "documentation",
-      "description": "Bob Vandevliet's technical end-user documentation writing skills.",
+      "description": "Bob Vandevliet's technical documentation writing skills.",
       "source": "./plugins/documentation"
     },
     {

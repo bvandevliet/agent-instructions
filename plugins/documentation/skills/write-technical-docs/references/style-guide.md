@@ -1,6 +1,6 @@
 # Tone and Style Guide
 
-Rules for voice, tone, grammar, and anti-patterns in technical end-user documentation.
+Rules for voice, tone, grammar, and anti-patterns in technical documentation.
 
 ## Voice
 
@@ -31,8 +31,13 @@ Use **mixed voice** based on section type:
 | "The service will return a 200 response." | "The service returns a 200 response." |
 | "This will configure the timeout." | "This configures the timeout." |
 
-Exception: roadmap or planned behavior. Future tense is acceptable there, but mark it explicitly:
-> **Planned (v3.0):** The service will support batch endpoints.
+Exception: roadmap or planned behavior. Future tense is acceptable there, but mark it explicitly with a callout:
+
+```md
+:::info[Planned in v3.0]
+The service will support batch endpoints.
+:::
+```
 
 ## Oxford Comma
 
@@ -185,9 +190,9 @@ Don't bury the key fact at the end.
 **Banned openers:**
 - "In order to..."  → "To..."
 - "Please note that..."  → State the note directly
-- "It is important to..."  → Use a `> **Important**` callout if it's genuinely important
+- "It is important to..."  → Use an `:::info` callout if it's genuinely important (see Callout Hierarchy in the main skill)
 - "As mentioned above..."  → Use a cross-link or restate
-- "Note that..."  → Use a `> **Note**` callout if needed, or just state the fact inline
+- "Note that..."  → Use a `:::note` callout if needed, or just state the fact inline
 
 ## Controlled-Language Rules
 

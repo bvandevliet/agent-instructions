@@ -31,6 +31,8 @@ flowchart TD
 | `erDiagram` | Data model, schema, or API resource relationships |
 | `timeline` / `gantt` | Release milestones, project phases, migration windows |
 
+A table that needs a third column describing relationships between rows signals a `graph` or `erDiagram`.
+
 ## Caption and "What to Notice" Pattern
 
 Every diagram needs:
@@ -38,15 +40,17 @@ Every diagram needs:
 1. **Caption** (immediately below): one sentence stating what the diagram shows.
 2. **"What to notice"** (optional): a short callout pointing to the non-obvious insight, the part that would surprise a skimming engineer.
 
-\`\`\`markdown
+````markdown
 [diagram code]
 
 *Caption: Payment processing flow from checkout to settlement.*
 
-> **What to notice:** The fraud check (step 3) is synchronous and on the hot path;
-> p99 latency of the fraud service directly impacts checkout latency.
-> See [Performance Considerations](#performance) for mitigation options.
-\`\`\`
+:::note[What to notice]
+The fraud check (step 3) is synchronous and on the hot path; p99 latency of the fraud service directly impacts checkout latency. See [Performance Considerations](#performance) for mitigation options.
+:::
+````
+
+Use the callout syntax of the target medium; see Callout Hierarchy in the main skill.
 
 ## Anti-Patterns
 
