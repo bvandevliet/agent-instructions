@@ -32,6 +32,11 @@
       "name": "code-review",
       "description": "Bob Vandevliet's code review skills.",
       "source": "./plugins/code-review"
+    },
+    {
+      "name": "git",
+      "description": "Bob Vandevliet's git workflow skills.",
+      "source": "./plugins/git"
     }
   ]
 }
