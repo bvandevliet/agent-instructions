@@ -42,6 +42,7 @@ test('general-instructions emits both output shapes', () => {
 test('remind fires on UserPromptSubmit with both reminders and both shapes', () => {
   const out = run('remind.ps1', { hook_event_name: 'UserPromptSubmit', transcript_path: 'does-not-exist' });
   assert.match(out.additionalContext, /assess whether any available skill matches/);
+  assert.match(out.additionalContext, /load the `software-engineering` skill/);
   assert.match(out.additionalContext, /re-apply `# General Instructions`, especially: .*no em dashes/);
   assert.equal(out.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
   assert.equal(out.hookSpecificOutput.additionalContext, out.additionalContext);

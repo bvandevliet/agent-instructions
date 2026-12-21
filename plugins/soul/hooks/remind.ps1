@@ -115,7 +115,7 @@ if ($eventName -eq 'PostToolUse') {
 # the model starts working.
 $reminders = @(
     'Before continuing: re-apply `# General Instructions`, especially: terse replies with no filler, preamble, or pleasantries; no em dashes; question assumptions, challenge claims, and verify facts.',
-    'Before continuing: assess whether any available skill matches the task domain, language, framework, problem type, or relevant tool/vendor for this turn. Load any matching skill''s full context that hasn''t been loaded yet, even if it may only partially apply (see "## Eagerly Loading Skills").'
+    'Before continuing: assess whether any available skill matches the task domain, language, framework, problem type, or relevant tool/vendor for this turn. Load any matching skill''s full context that hasn''t been loaded yet, even if it may only partially apply (see "## Eagerly Loading Skills"). If this turn touches software in any way, including building a website, load the `software-engineering` skill unless its content is already in context.'
 )
 
 $context = $reminders -join "`n`n"

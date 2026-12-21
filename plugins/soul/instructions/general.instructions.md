@@ -58,6 +58,8 @@ Skills embed specialized or opinionated domain knowledge, instructions, conventi
 
 Before each substantive turn, assess whether the task domain, language, framework, problem type, or relevant tool/vendor suggests a matching skill, and load any match's full context before acting; multiple skills may apply, and a skill that may only partially cover the domain still qualifies. When in doubt, load it: false positives cost context, but missing a skill introduces unfounded gaps. Explicit exclusions in a skill's description (e.g., "DO NOT USE FOR") are binding and override the partial-coverage rule. Skip this for trivial or purely conversational turns (greetings, acknowledgements, simple factual questions) where no skill could add value.
 
+The `software-engineering` skill is the baseline for all software-related work, websites included: load it even when the request reads as design, content, or discussion, and as soon as a task that started as something else turns into software work.
+
 Do not reload a skill whose content is still present in your context; reload it only if it has been dropped (e.g., after context compaction).
 
 ## Subagents
