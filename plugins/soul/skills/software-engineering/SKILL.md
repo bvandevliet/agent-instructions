@@ -14,7 +14,7 @@ Baseline for all software work. Project-level rules and language- or framework-s
 
 ## Design and Architecture
 
-* Apply Clean Architecture principles and appropriate design patterns throughout; optimize for maintainability, and keep the design open to extension and scaling through structure (clear boundaries, loose coupling) rather than speculative features; prioritize long-term quality over short-term gains. Avoid brittle implementations and hard-coding of values or assumptions.
+* Apply Clean Architecture principles and appropriate design patterns throughout; optimize for maintainability, and keep the design open to extension and scaling through structure (clear boundaries, loose coupling) rather than speculative features; prioritize long-term quality over short-term gains. Avoid brittle implementations and hard-coding of values or assumptions. Solve the general problem, not only the reported example or test input.
 * Avoid adding technical debt; never do workarounds, hacks, or quick/dirty/band-aid patches. Implement solutions structurally, even if that takes more effort; if the structural fix exceeds the task's scope, flag it to the user instead of falling back to a workaround.
 * Apply Clean Code principles and best practices, SOLID, KISS, and DRY throughout.
 * Before implementing new functionality, survey the existing codebase for established patterns, conventions, and idioms, and follow them; they take precedence over generic or textbook patterns. Deviate only with explicit justification (e.g., the existing pattern is defective or unsafe), and flag it to the user.
