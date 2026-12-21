@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "git",
   "description": "Bob Vandevliet's git workflow skills.",
-  "version": "2.16.1",
+  "version": "2.16.2",
   "author": {
     "name": "Bob Vandevliet",
     "url": "https://github.com/bvandevliet"
