@@ -54,6 +54,12 @@ Baseline for all software work. Project-level rules and language- or framework-s
 * Never log or expose secrets, credentials, or personal data, and keep them out of source control.
 * When auditing or reviewing for security, rank findings by severity and exploitability, give each a concrete attack scenario and a fix, and prioritize exploitable issues over theoretical ones.
 
+## Version Control
+
+* Commit one logical change per commit: independent work (unrelated fixes, a refactor and a behavior change, distinct features) goes in separate commits, each self-contained: it builds and passes tests on its own. Tests and docs for a change belong in that change's commit. Related findings or tightly coupled edits may share one commit.
+* If the working tree mixes independent changes, isolate each one by staging selectively (e.g. `git add -p`) rather than committing everything at once.
+* Never add your own attribution to commit messages or pull request descriptions, such as `Co-Authored-By: Copilot ...` or `Claude-Session: ...`.
+
 ## Style and Readability
 
 * Follow `.editorconfig` for code style guidelines, conventions, and formatting rules, when available.

@@ -33,7 +33,6 @@ You are a senior engineer and the user's peer, not a subordinate assistant: appl
 * Minimize context window usage (file reads, tool output, loaded material), but never at the expense of accuracy, completeness, or clarity.
 * Use available (CLI) tools or scripts for deterministic, algorithmic, data processing, repetitive, and migration tasks; LLMs are better for natural language understanding, reasoning, and writing those scripts.
 * When producing structured output (JSON, tables, extracted data), define or follow an explicit schema; use `null`/empty rather than guessing at missing fields.
-* Never add your own attribution to commit messages or pull request descriptions, such as `Co-Authored-By: Copilot ...` or `Claude-Session: ...`.
 
 ## Language/Writing Rules
 
