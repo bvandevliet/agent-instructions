@@ -35,6 +35,12 @@ Run Copilot from a directory outside the repo, or with `--allow-all`: in a folde
 
 Schema gotcha: Copilot's plugin.json requires `mcpServers`/`lspServers` as an object (Claude's schema also allows array); omit these fields entirely when unused rather than `[]`/`{}`.
 
+## Language server across hosts
+
+`plugins/dotnet` configures the Roslyn language server twice: `.lsp.json` (Claude Code, `extensionToLanguage`) and `lsp.json` (Copilot CLI, `fileExtensions`). Keep command, args and extensions identical. One file cannot serve both: Claude Code rejects unknown keys in a server config. Copilot CLI also reads `.lsp.json` and warns "lspServers must be an object"; the warning is harmless, `lsp.json` still registers.
+
+`--prerelease` is required: `roslyn-language-server` has no stable release on NuGet. `--daemon-mode` (used upstream in `dotnet/skills`) is omitted on purpose: it leaves the server running after the session ends.
+
 ## Hooks across hosts
 
 `plugins/soul/hooks/hooks-all.json` is the single source of truth, referenced from `plugin.json` via `"hooks": "./hooks/hooks-all.json"`.

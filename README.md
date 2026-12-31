@@ -7,7 +7,7 @@ Bob Vandevliet's library/collection of agent engineering instructions and skills
 | --- | --- |
 | `soul` | General engineering instructions (injected via hooks), the `software-engineering` skill, and an em dash guard. |
 | `context-management` | Context management skills (`recover`). |
-| `dotnet-conventions` | .NET conventions skill and the Microsoft Learn MCP server. |
+| `dotnet-conventions` | .NET conventions skill, the Microsoft Learn MCP server, and the Roslyn C# language server (needs the .NET 10 SDK or later). |
 | `documentation` | Technical documentation writing skill. |
 | `code-review` | PR review skills (`review-pr`, `address-pr-comments`) for GitHub and Azure DevOps. |
 | `git` | Git workflow skills (`rebase`: backup-first, evidence-verified rebase and restacking). |
